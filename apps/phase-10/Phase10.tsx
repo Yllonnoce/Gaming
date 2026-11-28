@@ -2,6 +2,8 @@
 
 import { useAppState } from "@/lib/useAppState";
 import { Button, TextInput, IconButton, FooterControls } from "@/components/ui";
+import { ScoreSheet } from "@/components/scorekeeper/ScoreSheet";
+import { buildSheet } from "@/lib/scoresheet";
 import {
   blankRound,
   totals as computeTotals,
@@ -9,6 +11,7 @@ import {
   phaseDescription,
   hasFinished,
   standings as computeStandings,
+  toScore,
   isFinished,
   FINAL_PHASE,
   type Round,
@@ -79,6 +82,20 @@ export default function Phase10() {
   const phasesBefore = currentPhases(rounds.slice(0, roundIndex), players.length);
   const totals = computeTotals(rounds, players.length);
   const standings = computeStandings(players, rounds);
+  // The phase laid down is noted beside the points: in Phase 10 a disputed
+  // standing is as often about who completed what as about the arithmetic.
+  const laidDown = players.map(() => 0);
+  const sheet = buildSheet(
+    rounds.map((round) => players.map((_, index) => toScore(round[index]?.score ?? ""))),
+    players.length,
+    rounds.map((round) =>
+      players.map((_, index) => {
+        if (!round[index]?.completed || laidDown[index] >= FINAL_PHASE) return null;
+        laidDown[index] += 1;
+        return `phase ${laidDown[index]} ✓`;
+      }),
+    ),
+  );
   const winners = standings.filter((s) => s.finished);
 
   const saveRound = () =>
@@ -277,10 +294,13 @@ export default function Phase10() {
                 <h2 className="label-caps mb-2">Standings</h2>
                 <PhaseStandings rows={standings} />
               </div>
-              <div className="panel mb-3 p-4">
-                <h2 className="label-caps mb-2.5">Rounds — tap to edit</h2>
-                <RoundChips count={rounds.length} editing={editIndex} onEdit={editRound} />
-              </div>
+              <ScoreSheet
+                noun="Round"
+                columns={players}
+                rows={sheet}
+                editing={editIndex}
+                onEdit={editRound}
+              />
             </>
           )}
 
@@ -318,10 +338,13 @@ export default function Phase10() {
             New players
           </Button>
 
-          <div className="panel mt-3 p-4">
-            <h2 className="label-caps mb-2.5">Rounds — tap to edit</h2>
-            <RoundChips count={rounds.length} editing={null} onEdit={editRound} />
-          </div>
+          <ScoreSheet
+            noun="Round"
+            columns={players}
+            rows={sheet}
+            onEdit={editRound}
+            className="mt-3"
+          />
 
           <FooterControls status={status} />
         </>
@@ -357,36 +380,5 @@ function PhaseStandings({
         </li>
       ))}
     </ol>
-  );
-}
-
-function RoundChips({
-  count,
-  editing,
-  onEdit,
-}: {
-  count: number;
-  editing: number | null;
-  onEdit: (index: number) => void;
-}) {
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {Array.from({ length: count }, (_, index) => (
-        <button
-          key={index}
-          type="button"
-          aria-current={index === editing ? "step" : undefined}
-          aria-label={`Edit round ${index + 1}`}
-          onClick={() => onEdit(index)}
-          className={`min-w-9 rounded-full border px-2.5 py-1.5 font-display text-[0.8125rem] transition ${
-            index === editing
-              ? "border-accent bg-accent font-bold text-on-accent"
-              : "border-accent/55 text-accent hover:bg-accent/10"
-          }`}
-        >
-          {index + 1}
-        </button>
-      ))}
-    </div>
   );
 }

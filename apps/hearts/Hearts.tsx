@@ -2,6 +2,8 @@
 
 import { useAppState } from "@/lib/useAppState";
 import { Button, TextInput, IconButton, Standings, FooterControls } from "@/components/ui";
+import { ScoreSheet } from "@/components/scorekeeper/ScoreSheet";
+import { buildSheet } from "@/lib/scoresheet";
 import {
   blankHand,
   handScores,
@@ -81,6 +83,15 @@ export default function Hearts() {
     });
 
   const totals = computeTotals(hands, players.length);
+  const sheet = buildSheet(
+    hands.map((hand) => handScores(hand, players.length)),
+    players.length,
+    hands.map((hand) =>
+      hand.moonShooter === null
+        ? null
+        : players.map((_, index) => (index === hand.moonShooter ? "shot the moon" : null)),
+    ),
+  );
   const handIndex = editIndex ?? hands.length;
   const entered = enteredTotal(entry);
   const moonShot = entry.moonShooter !== null;
@@ -342,10 +353,13 @@ export default function Hearts() {
                 <h2 className="label-caps mb-2">Standings</h2>
                 <Standings rows={standings} bestTotal={bestTotal} markLeader />
               </div>
-              <div className="panel mb-3 p-4">
-                <h2 className="label-caps mb-2.5">Hands — tap to edit</h2>
-                <HandChips count={hands.length} editing={editIndex} onEdit={editHand} />
-              </div>
+              <ScoreSheet
+                noun="Hand"
+                columns={players}
+                rows={sheet}
+                editing={editIndex}
+                onEdit={editHand}
+              />
             </>
           )}
 
@@ -377,45 +391,17 @@ export default function Hearts() {
             New players
           </Button>
 
-          <div className="panel mt-3 p-4">
-            <h2 className="label-caps mb-2.5">Hands — tap to edit</h2>
-            <HandChips count={hands.length} editing={null} onEdit={editHand} />
-          </div>
+          <ScoreSheet
+            noun="Hand"
+            columns={players}
+            rows={sheet}
+            onEdit={editHand}
+            className="mt-3"
+          />
 
           <FooterControls status={status} />
         </>
       )}
-    </div>
-  );
-}
-
-function HandChips({
-  count,
-  editing,
-  onEdit,
-}: {
-  count: number;
-  editing: number | null;
-  onEdit: (index: number) => void;
-}) {
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {Array.from({ length: count }, (_, index) => (
-        <button
-          key={index}
-          type="button"
-          aria-current={index === editing ? "step" : undefined}
-          aria-label={`Edit hand ${index + 1}`}
-          onClick={() => onEdit(index)}
-          className={`min-w-9 rounded-full border px-2.5 py-1.5 font-display text-[0.8125rem] transition ${
-            index === editing
-              ? "border-accent bg-accent font-bold text-on-accent"
-              : "border-accent/55 text-accent hover:bg-accent/10"
-          }`}
-        >
-          {index + 1}
-        </button>
-      ))}
     </div>
   );
 }

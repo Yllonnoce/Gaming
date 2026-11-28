@@ -127,6 +127,27 @@ export function runningTotals(hands: Hand[], teamCount: number): TeamProgress[] 
   return progress;
 }
 
+/**
+ * What each hand actually moved each team's score by, bag penalties included.
+ * A hand's own points are not enough for the score sheet: the hand that takes
+ * a team to ten bags also costs them 100, and that belongs to that hand's row.
+ */
+export function handDeltas(
+  hands: Hand[],
+  teamCount: number,
+): { gained: number[]; penalised: boolean[] }[] {
+  let before = runningTotals([], teamCount);
+  return hands.map((_, index) => {
+    const after = runningTotals(hands.slice(0, index + 1), teamCount);
+    const delta = {
+      gained: after.map((team, i) => team.score - before[i].score),
+      penalised: after.map((team, i) => team.penalties > before[i].penalties),
+    };
+    before = after;
+    return delta;
+  });
+}
+
 /** Tricks across both teams must come to thirteen; used as an entry check. */
 export function trickTotal(hand: Hand): number {
   return hand.teams.reduce((sum, team) => sum + toCount(team.tricks), 0);

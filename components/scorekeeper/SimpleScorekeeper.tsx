@@ -2,6 +2,8 @@
 
 import { useAppState } from "@/lib/useAppState";
 import { Button, TextInput, IconButton, Standings, FooterControls } from "@/components/ui";
+import { ScoreSheet } from "@/components/scorekeeper/ScoreSheet";
+import { buildSheet } from "@/lib/scoresheet";
 
 /**
  * A scorekeeper for games that need one number per player per round.
@@ -112,6 +114,10 @@ export function SimpleScorekeeper({ config }: { config: SimpleConfig }) {
 
   const totals = totalsOf(rounds, players.length);
   const recorded = (index: number) => rounds[index] != null;
+  const sheet = buildSheet(
+    rounds.map((entries) => entries && players.map((_, index) => toScore(entries[index] ?? ""))),
+    players.length,
+  );
   /** In target games the round list grows, so the current round may be new. */
   const roundCount = config.length.kind === "fixed" ? lengthValue : rounds.length + 1;
 
@@ -338,6 +344,16 @@ export function SimpleScorekeeper({ config }: { config: SimpleConfig }) {
             </div>
           )}
 
+          <ScoreSheet
+            noun={config.roundNoun}
+            columns={players}
+            rows={sheet}
+            editing={recorded(round) ? round : null}
+            onEdit={jumpTo}
+          />
+
+          {/* The chips stay: they reach a round with no row on the sheet yet,
+              and are the way back to the current round after reopening one. */}
           <div className="panel mb-3 p-4">
             <h2 className="label-caps mb-2.5">
               {config.roundNoun}s — tap to edit
@@ -378,17 +394,13 @@ export function SimpleScorekeeper({ config }: { config: SimpleConfig }) {
             New players
           </Button>
 
-          <p className="mt-3 text-center text-sm text-muted">
-            Need to fix a score? Reopen any {config.roundNoun.toLowerCase()} below.
-          </p>
-          <div className="panel mt-3 p-4">
-            <RoundChips
-              count={rounds.length}
-              current={-1}
-              isRecorded={recorded}
-              onJump={jumpTo}
-            />
-          </div>
+          <ScoreSheet
+            noun={config.roundNoun}
+            columns={players}
+            rows={sheet}
+            onEdit={jumpTo}
+            className="mt-3"
+          />
 
           <FooterControls status={status} />
         </>

@@ -2,6 +2,8 @@
 
 import { useAppState } from "@/lib/useAppState";
 import { Button, TextInput, IconButton, Standings, FooterControls } from "@/components/ui";
+import { ScoreSheet } from "@/components/scorekeeper/ScoreSheet";
+import { buildSheet } from "@/lib/scoresheet";
 
 /**
  * Five Crowns scorekeeper.
@@ -74,6 +76,13 @@ export default function FiveCrowns() {
 
   const totals = players.map((_, playerIndex) =>
     scores.reduce((sum, roundScores) => sum + (roundScores[playerIndex] ?? 0), 0),
+  );
+
+  const sheet = buildSheet(
+    scores.map((row) =>
+      row && row.every((value) => value !== null) ? (row as number[]) : null,
+    ),
+    players.length,
   );
 
   const roundIsComplete = (roundIndex: number) =>
@@ -284,6 +293,15 @@ export default function FiveCrowns() {
             <Standings rows={standings} bestTotal={bestTotal} markLeader />
           </div>
 
+          <ScoreSheet
+            noun="Round"
+            columns={players}
+            rows={sheet}
+            editing={roundIsComplete(round) ? round : null}
+            onEdit={jumpToRound}
+            className="mb-4"
+          />
+
           <div className="panel mb-4 p-4">
             <h2 className="label-caps mb-2.5">Rounds — tap to edit</h2>
             <RoundChips current={round} isComplete={roundIsComplete} onJump={jumpToRound} />
@@ -318,12 +336,13 @@ export default function FiveCrowns() {
             New players
           </Button>
 
-          <p className="mt-3 text-center text-sm text-muted">
-            Need to fix a score? Reopen any round below.
-          </p>
-          <div className="panel mt-3 p-4">
-            <RoundChips current={-1} isComplete={roundIsComplete} onJump={jumpToRound} />
-          </div>
+          <ScoreSheet
+            noun="Round"
+            columns={players}
+            rows={sheet}
+            onEdit={jumpToRound}
+            className="mt-3"
+          />
 
           <FooterControls status={status} />
         </>

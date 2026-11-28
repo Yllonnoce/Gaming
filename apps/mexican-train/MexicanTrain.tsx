@@ -2,12 +2,15 @@
 
 import { useAppState } from "@/lib/useAppState";
 import { Button, TextInput, IconButton, Standings, FooterControls } from "@/components/ui";
+import { ScoreSheet } from "@/components/scorekeeper/ScoreSheet";
+import { buildSheet } from "@/lib/scoresheet";
 import {
   SETS,
   getSet,
   engines,
   engineLabel,
   blankRound,
+  cellScore,
   totals,
   toPips,
   DEFAULT_SET,
@@ -110,6 +113,13 @@ export default function MexicanTrain() {
   const hands = engines(activeSet.highestDouble);
   const playerTotals = totals(rounds, players.length, blankPenalty);
   const handRecorded = (index: number) => rounds[index] !== null;
+  // Hands are known at the table by their engine, and the chips use the same
+  // label, so the sheet does too rather than numbering from one.
+  const engineOf = (index: number) => (hands[index] ? String(hands[index]) : "\u2013");
+  const sheet = buildSheet(
+    rounds.map((cells) => cells && cells.map((cell) => cellScore(cell, blankPenalty))),
+    players.length,
+  );
 
   const updateCell = (playerIndex: number, patch: Partial<Cell>) =>
     setState((previous) => ({
@@ -413,6 +423,15 @@ export default function MexicanTrain() {
             </div>
           )}
 
+          <ScoreSheet
+            noun="Hand"
+            columns={players}
+            rows={sheet}
+            editing={handRecorded(round) ? round : null}
+            onEdit={jumpToHand}
+            rowLabel={engineOf}
+          />
+
           <div className="panel mb-3 p-4">
             <h2 className="label-caps mb-2.5">Hands — tap to edit</h2>
             <HandChips
@@ -451,12 +470,14 @@ export default function MexicanTrain() {
             New players
           </Button>
 
-          <p className="mt-3 text-center text-sm text-muted">
-            Need to fix a score? Reopen any hand below.
-          </p>
-          <div className="panel mt-3 p-4">
-            <HandChips hands={hands} current={-1} isRecorded={handRecorded} onJump={jumpToHand} />
-          </div>
+          <ScoreSheet
+            noun="Hand"
+            columns={players}
+            rows={sheet}
+            onEdit={jumpToHand}
+            rowLabel={engineOf}
+            className="mt-3"
+          />
 
           <FooterControls status={status} />
         </>

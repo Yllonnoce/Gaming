@@ -2,9 +2,12 @@
 
 import { useAppState } from "@/lib/useAppState";
 import { Button, TextInput, FooterControls } from "@/components/ui";
+import { ScoreSheet } from "@/components/scorekeeper/ScoreSheet";
+import { buildSheet } from "@/lib/scoresheet";
 import {
   blankHand,
   scoreTeamHand,
+  handDeltas,
   runningTotals,
   trickTotal,
   isFinished,
@@ -138,6 +141,16 @@ export default function Spades() {
       entry: blankHand(),
     }));
 
+  const teamNames = teams.map(teamLabel);
+  // Deltas rather than each hand's own points, so a bag penalty shows up in
+  // the row of the hand that triggered it and the sheet matches the standings.
+  const deltas = handDeltas(hands, 2);
+  const sheet = buildSheet(
+    deltas.map((delta) => delta.gained),
+    2,
+    deltas.map((delta) => delta.penalised.map((hit) => (hit ? "bag penalty" : null))),
+  );
+
   const ranked = teams
     .map((team, index) => ({ name: teamLabel(team), ...progress[index] }))
     .sort((a, b) => b.score - a.score); // Highest wins.
@@ -257,12 +270,14 @@ export default function Spades() {
             {editIndex !== null ? "Update hand" : "Save hand"}
           </Button>
 
-          {hands.length > 0 && (
-            <div className="panel mb-3 mt-4 p-4">
-              <h2 className="label-caps mb-2.5">Hands — tap to edit</h2>
-              <HandChips count={hands.length} editing={editIndex} onEdit={editHand} />
-            </div>
-          )}
+          <ScoreSheet
+            noun="Hand"
+            columns={teamNames}
+            rows={sheet}
+            editing={editIndex}
+            onEdit={editHand}
+            className="mb-3 mt-4"
+          />
 
           <FooterControls status={status} onReset={reset} />
         </>
@@ -304,10 +319,13 @@ export default function Spades() {
             New players
           </Button>
 
-          <div className="panel mt-3 p-4">
-            <h2 className="label-caps mb-2.5">Hands — tap to edit</h2>
-            <HandChips count={hands.length} editing={null} onEdit={editHand} />
-          </div>
+          <ScoreSheet
+            noun="Hand"
+            columns={teamNames}
+            rows={sheet}
+            onEdit={editHand}
+            className="mt-3"
+          />
 
           <FooterControls status={status} />
         </>
@@ -435,37 +453,6 @@ function TeamCard({
           <span className="font-display text-xl font-bold tabular-nums text-accent">{points}</span>
         </div>
       </div>
-    </div>
-  );
-}
-
-function HandChips({
-  count,
-  editing,
-  onEdit,
-}: {
-  count: number;
-  editing: number | null;
-  onEdit: (index: number) => void;
-}) {
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {Array.from({ length: count }, (_, index) => (
-        <button
-          key={index}
-          type="button"
-          aria-current={index === editing ? "step" : undefined}
-          aria-label={`Edit hand ${index + 1}`}
-          onClick={() => onEdit(index)}
-          className={`min-w-9 rounded-full border px-2.5 py-1.5 font-display text-[0.8125rem] transition ${
-            index === editing
-              ? "border-accent bg-accent font-bold text-on-accent"
-              : "border-accent/55 text-accent hover:bg-accent/10"
-          }`}
-        >
-          {index + 1}
-        </button>
-      ))}
     </div>
   );
 }

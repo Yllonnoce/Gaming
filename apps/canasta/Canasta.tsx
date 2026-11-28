@@ -8,6 +8,8 @@ import {
   Standings,
   FooterControls,
 } from "@/components/ui";
+import { ScoreSheet } from "@/components/scorekeeper/ScoreSheet";
+import { buildSheet } from "@/lib/scoresheet";
 import {
   blankRound,
   minimumMeld,
@@ -217,6 +219,20 @@ export default function Canasta() {
       editIndex: null,
     }));
 
+  const teamNames = teams.map(teamLabel);
+  const sheet = buildSheet(
+    saved.map((round) =>
+      teams.map(
+        (_, teamIndex) =>
+          scoreTeam(round.entries[teamIndex], round.outTeam === teamIndex, round.concealed).total,
+      ),
+    ),
+    teams.length,
+    saved.map((round) =>
+      teams.map((_, teamIndex) => (round.outTeam === teamIndex ? "went out" : null)),
+    ),
+  );
+
   const standings = teams
     .map((team, teamIndex) => ({ name: teamLabel(team), total: totals[teamIndex] }))
     .sort((a, b) => b.total - a.total); // Canasta is highest-wins.
@@ -417,14 +433,13 @@ export default function Canasta() {
                 <Standings rows={standings} bestTotal={bestTotal} markLeader />
               </div>
 
-              <div className="panel mb-3 p-4">
-                <h2 className="label-caps mb-2.5">Hands — tap to edit</h2>
-                <HandChips
-                  count={saved.length}
-                  editing={editIndex}
-                  onEdit={editRound}
-                />
-              </div>
+              <ScoreSheet
+                noun="Hand"
+                columns={teamNames}
+                rows={sheet}
+                editing={editIndex}
+                onEdit={editRound}
+              />
             </>
           )}
 
@@ -458,12 +473,13 @@ export default function Canasta() {
             New partnerships
           </Button>
 
-          <p className="mt-3 text-center text-sm text-muted">
-            Need to fix a score? Reopen any hand below.
-          </p>
-          <div className="panel mt-3 p-4">
-            <HandChips count={saved.length} editing={null} onEdit={editRound} />
-          </div>
+          <ScoreSheet
+            noun="Hand"
+            columns={teamNames}
+            rows={sheet}
+            onEdit={editRound}
+            className="mt-3"
+          />
 
           <FooterControls status={status} />
         </>
@@ -662,36 +678,5 @@ function NumberRow({
         onChange={(event) => onChange(event.target.value)}
       />
     </label>
-  );
-}
-
-function HandChips({
-  count,
-  editing,
-  onEdit,
-}: {
-  count: number;
-  editing: number | null;
-  onEdit: (index: number) => void;
-}) {
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {Array.from({ length: count }, (_, index) => (
-        <button
-          key={index}
-          type="button"
-          aria-current={index === editing ? "step" : undefined}
-          aria-label={`Edit hand ${index + 1}`}
-          className={`rounded-full border px-3 py-1.5 font-display text-[0.8125rem] transition ${
-            index === editing
-              ? "border-accent bg-accent font-bold text-on-accent"
-              : "border-accent/55 text-accent hover:bg-accent/10"
-          }`}
-          onClick={() => onEdit(index)}
-        >
-          {index + 1}
-        </button>
-      ))}
-    </div>
   );
 }
