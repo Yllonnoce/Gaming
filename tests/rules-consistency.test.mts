@@ -18,6 +18,7 @@ import * as canastaScoring from "../apps/canasta/scoring.ts";
 import * as spadesScoring from "../apps/spades/scoring.ts";
 import * as pinochleScoring from "../apps/pinochle/scoring.ts";
 import * as phase10Scoring from "../apps/phase-10/scoring.ts";
+import * as euchreScoring from "../apps/euchre/scoring.ts";
 import * as heartsScoring from "../apps/hearts/scoring.ts";
 import * as mexicanTrainSets from "../apps/mexican-train/sets.ts";
 
@@ -217,12 +218,16 @@ test("golf and farkle carry their signature values", () => {
   assertRow(farkle, "Two triplets", 2500, "farkle");
 });
 
-test("euchre scores the hand the way every table does", () => {
-  assertRow(euchre, "Makers take 3 or 4", 1, "euchre");
-  assertRow(euchre, "march", 2, "euchre");
-  assertRow(euchre, "Loner takes all 5", 4, "euchre");
-  assertRow(euchre, "euchred", 2, "euchre");
-  assert.ok(fullText(euchre).includes("reaches 10 points"), "euchre: default target not stated");
+test("euchre rules match the scoring module", () => {
+  assertRow(euchre, "Makers take 3 or 4", euchreScoring.MADE_POINTS, "euchre");
+  assertRow(euchre, "march", euchreScoring.MARCH_POINTS, "euchre");
+  assertRow(euchre, "Loner takes 3 or 4", euchreScoring.MADE_POINTS, "euchre");
+  assertRow(euchre, "Loner takes all 5", euchreScoring.LONER_MARCH_POINTS, "euchre");
+  assertRow(euchre, "euchred", euchreScoring.EUCHRE_POINTS, "euchre");
+  assert.ok(
+    fullText(euchre).includes(`reaches ${euchreScoring.DEFAULT_TARGET} points`),
+    "euchre: default target not stated",
+  );
 });
 
 test("rummy states the ace's split personality", () => {

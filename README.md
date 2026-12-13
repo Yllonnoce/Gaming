@@ -21,7 +21,8 @@ Apps so far:
 - **Rummy** — hands to 500.
 - **Golf** — nine or eighteen holes, lowest wins.
 - **Farkle** — banked points to 10,000.
-- **Euchre** — one, two or four points a hand, first side to 10.
+- **Euchre** — partnerships to 10; say who chose trump and how many tricks
+  they took, and the app awards the one, two or four points.
 - **Noisy Room** — a tool, not a game: everyone at the table hears everyone
   else through their own headphones. Scan a code to join; anyone can open a
   side room for a private word.
@@ -166,12 +167,12 @@ double-blank house rule gives the 0-0 tile a fixed penalty in place of its zero.
 
 ## The shared scorekeeper
 
-Golf, Rummy, Farkle and Euchre differ only in wording, direction and how the
-game ends, so they are configuration passed to
+Golf, Rummy and Farkle differ only in wording, direction and how the game ends,
+so they are configuration passed to
 [`SimpleScorekeeper`](components/scorekeeper/SimpleScorekeeper.tsx) rather than
-four near-identical components — each app file is about twenty lines. Games
-needing extra per-player state (Hearts' moon, Phase 10's phases, the two
-bidding games) have their own components and reuse the primitives in
+three near-identical components — each app file is about twenty lines. Games
+needing extra per-player state (Hearts' moon, Phase 10's phases, the
+partnership games) have their own components and reuse the primitives in
 [`components/ui.tsx`](components/ui.tsx) instead.
 
 Scoring rules live in a `scoring.ts` beside each app that has any, kept apart
@@ -331,7 +332,8 @@ apps/
   canasta/                              manifest + component + scoring rules
   mexican-train/                        manifest + component + set definitions
   phase-10/ hearts/ spades/ pinochle/   manifest + component + scoring rules
-  rummy/ golf/ farkle/ euchre/          manifest + SimpleScorekeeper config
+  euchre/                               manifest + component + scoring rules
+  rummy/ golf/ farkle/                  manifest + SimpleScorekeeper config
 components/scorekeeper/
   SimpleScorekeeper.tsx                 engine for one-number-per-round games
 components/

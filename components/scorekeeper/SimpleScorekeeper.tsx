@@ -8,8 +8,8 @@ import { buildSheet } from "@/lib/scoresheet";
 /**
  * A scorekeeper for games that need one number per player per round.
  *
- * Golf, Rummy, Farkle and Euchre differ only in wording, direction and how the
- * game ends, so they are configuration rather than four near-identical components.
+ * Golf, Rummy and Farkle differ only in wording, direction and how the game
+ * ends, so they are configuration rather than three near-identical components.
  * Games needing extra per-player state -- Hearts' moon, Phase 10's phases --
  * have their own components and reuse the primitives in components/ui instead.
  */

@@ -231,8 +231,9 @@ export const rules: Rules = {
     }
   ],
   "appNotes": [
-    "Enter one name per side: a partnership goes on one line, for example Sam & Alex. For three-handed cutthroat, add a line and give each player their own.",
-    "Each hand, type the points the scoring side earned (1, 2 or 4) and leave the other side empty. The app adds them up; it does not work out the hand from tricks.",
+    "Name both players in each partnership at setup. Scores are kept per partnership, never per player.",
+    "After each hand, tap which partnership chose trump, how many tricks they took, and whether it was a loner. The app works out who scores and how much from the table above.",
+    "This scorekeeper implements the four-player partnership game. Only the side that chose trump can go alone, and a caught renege is not scored for you.",
     "The target is 10 by default and editable at setup, so 5, 7 and 11-point games need no other change."
   ]
 };
