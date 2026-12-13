@@ -1,19 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { Cinzel, Alegreya_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { SITE } from "@/lib/site";
 import { DISPLAY_BOOT_SCRIPT } from "@/lib/themes";
 import "./globals.css";
+import "./fonts/extended.css";
 
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["500", "700"],
+/**
+ * Both fonts are served from files in app/fonts rather than fetched from
+ * Google at build time: a failed download there fails the whole deploy. The
+ * files are Google's own (SIL Open Font License). The Latin subsets are loaded
+ * and preloaded here; the other scripts are declared in fonts/extended.css and
+ * fetched by the browser only when a page uses them.
+ */
+const cinzel = localFont({
+  // One variable file covers both weights the site uses.
+  src: "./fonts/cinzel-latin.woff2",
+  weight: "500 700",
   variable: "--font-cinzel",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
-const alegreya = Alegreya_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
+const alegreya = localFont({
+  src: [
+    { path: "./fonts/alegreya-sans-400-latin.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/alegreya-sans-500-latin.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/alegreya-sans-700-latin.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-alegreya",
   display: "swap",
 });

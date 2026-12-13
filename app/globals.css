@@ -127,8 +127,9 @@
   --color-card: var(--card);
   --color-card-ink: var(--card-ink);
 
-  --font-display: var(--font-cinzel), Georgia, serif;
-  --font-sans: var(--font-alegreya), system-ui, sans-serif;
+  /* The "Extended" families hold the non-Latin scripts; see app/fonts/extended.css. */
+  --font-display: var(--font-cinzel), "Cinzel Extended", Georgia, serif;
+  --font-sans: var(--font-alegreya), "Alegreya Sans Extended", system-ui, sans-serif;
 }
 
 /* Text size, set before paint by the boot script. Default is 100%. */
