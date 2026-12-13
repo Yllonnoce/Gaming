@@ -12,6 +12,7 @@ import { rules as pinochle } from "../apps/pinochle/rules.ts";
 import { rules as rummy } from "../apps/rummy/rules.ts";
 import { rules as golf } from "../apps/golf/rules.ts";
 import { rules as farkle } from "../apps/farkle/rules.ts";
+import { rules as euchre } from "../apps/euchre/rules.ts";
 
 import * as canastaScoring from "../apps/canasta/scoring.ts";
 import * as spadesScoring from "../apps/spades/scoring.ts";
@@ -38,6 +39,7 @@ const ALL: Record<string, Rules> = {
   rummy,
   golf,
   farkle,
+  euchre,
 };
 
 // ---- helpers ----------------------------------------------------------
@@ -213,6 +215,14 @@ test("golf and farkle carry their signature values", () => {
   assertRow(farkle, "Three 1s", 1000, "farkle");
   assertRow(farkle, "Straight", 1500, "farkle");
   assertRow(farkle, "Two triplets", 2500, "farkle");
+});
+
+test("euchre scores the hand the way every table does", () => {
+  assertRow(euchre, "Makers take 3 or 4", 1, "euchre");
+  assertRow(euchre, "march", 2, "euchre");
+  assertRow(euchre, "Loner takes all 5", 4, "euchre");
+  assertRow(euchre, "euchred", 2, "euchre");
+  assert.ok(fullText(euchre).includes("reaches 10 points"), "euchre: default target not stated");
 });
 
 test("rummy states the ace's split personality", () => {

@@ -64,6 +64,7 @@ import { rules as pinochle } from "@/apps/pinochle/rules";
 import { rules as rummy } from "@/apps/rummy/rules";
 import { rules as golf } from "@/apps/golf/rules";
 import { rules as farkle } from "@/apps/farkle/rules";
+import { rules as euchre } from "@/apps/euchre/rules";
 import { rules as noisyRoom } from "@/apps/noisy-room/rules";
 
 const RULES: Record<string, Rules> = {
@@ -77,6 +78,7 @@ const RULES: Record<string, Rules> = {
   rummy,
   golf,
   farkle,
+  euchre,
   "noisy-room": noisyRoom,
 };
 
